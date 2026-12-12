@@ -51,6 +51,7 @@ for prov in data["vervar"]:
                 k = f"{prov['val']}{VAR_ID}{tv['val']}{th['val']}{bln['val']}"
                 if k in isi:
                     baris.append({
+                        "kode_bps": prov["val"],
                         "provinsi": prov["label"],
                         "tahun": th["label"],
                         "periode": bln["label"],
@@ -64,7 +65,7 @@ for b in baris[:5]:
 # 4. Simpan ke CSV
 os.makedirs("data/raw", exist_ok=True)
 with open("data/raw/inflasi_yoy_provinsi.csv", "w", newline="", encoding="utf-8") as f:
-    writer = csv.DictWriter(f, fieldnames=["provinsi", "tahun", "periode", "inflasi_yoy"])
+    writer = csv.DictWriter(f, fieldnames=["kode_bps", "provinsi", "tahun", "periode", "inflasi_yoy"])
     writer.writeheader()
     writer.writerows(baris)
 print("Tersimpan di data/raw/inflasi_yoy_provinsi.csv")

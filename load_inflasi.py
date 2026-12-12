@@ -34,7 +34,7 @@ df = df[df["periode"].isin(BULAN.keys())].copy()
 df["provinsi"] = df["provinsi"].str.replace("PROV ", "", regex=False).str.strip()
 df["bulan"] = df["periode"].map(BULAN)
 df["tanggal"] = pd.to_datetime(dict(year=df["tahun"], month=df["bulan"], day=1))
-df = df[["provinsi", "tanggal", "inflasi_yoy"]].sort_values(["provinsi", "tanggal"])
+df = df[["kode_bps", "provinsi", "tanggal", "inflasi_yoy"]].sort_values(["kode_bps", "tanggal"])
 print("Baris bersih:", len(df))
 print(df.head())
 
