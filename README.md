@@ -37,3 +37,8 @@ Project data engineering untuk mengintegrasikan data publik Indonesia dari BPS, 
 
 ## Catatan kualitas data
 - Daftar domain provinsi di BPS WebAPI mengembalikan 34 provinsi, belum termasuk 4 provinsi hasil pemekaran Papua.
+
+## Contoh analisis
+Query `sql/beras_vs_inflasi.sql` menggabungkan harga beras (Bapanas) dan inflasi (BPS) per provinsi tahun 2025.
+Temuan: Papua Pegunungan memiliki harga beras premium tertinggi (~Rp27.820/kg), tetapi inflasinya tidak tertinggi.
+Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.
