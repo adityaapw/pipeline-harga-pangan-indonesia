@@ -17,8 +17,23 @@ Project data engineering untuk mengintegrasikan data publik Indonesia dari BPS, 
    venv\Scripts\activate
    pip install -r requirements.txt
    ```
-2. Buat file `.env` berisi `API_KEY=key_bps_kamu` (daftar di webapi.bps.go.id/developer)
-3. Jalankan `python project.py`
+2. Buat file `.env`:
+   ```
+   API_KEY=key_bps_kamu
+   POSTGRES_USER=de_user
+   POSTGRES_PASSWORD=password_kamu
+   POSTGRES_DB=pangan
+   ```
+   API key BPS bisa didapat di webapi.bps.go.id/developer.
+3. Jalankan database: `docker compose up -d`
+4. Jalankan pipeline:
+   ```
+   python ambil_inflasi.py
+   python load_inflasi.py
+   ```
+
+## Catatan teknis
+- PostgreSQL berjalan di Docker pada port 5433, karena port 5432 sudah dipakai PostgreSQL lokal di Windows.
 
 ## Catatan kualitas data
 - Daftar domain provinsi di BPS WebAPI mengembalikan 34 provinsi, belum termasuk 4 provinsi hasil pemekaran Papua.
