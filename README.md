@@ -5,7 +5,7 @@ Project data engineering untuk mengintegrasikan data publik Indonesia dari BPS, 
 ## Status
 - [x] Tahap 1: Ingest daftar provinsi dari BPS WebAPI
 - [x] Ingest data inflasi per provinsi (BPS)
-- [ ] Simpan ke PostgreSQL (Docker)
+- [x] Simpan ke PostgreSQL (Docker)
 - [ ] Ingest harga pangan (Bapanas)
 - [ ] Ingest data cuaca (BMKG)
 - [ ] Orkestrasi dengan Airflow & modeling dengan dbt
