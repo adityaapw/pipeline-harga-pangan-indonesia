@@ -28,6 +28,7 @@ flowchart LR
 Query [`sql/beras_vs_inflasi.sql`](sql/beras_vs_inflasi.sql) menggabungkan harga beras premium (Bapanas) dan inflasi (BPS) per provinsi tahun 2025. Grafik di bawah dibuat dengan [`buat_grafik.py`](buat_grafik.py) langsung dari database.
 
 ![Harga beras vs inflasi per provinsi](docs/hasil_beras_vs_inflasi.png)
+👉 [Lihat grafik interaktif](https://adityaapw.github.io/pipeline-harga-pangan-indonesia/) (arahkan kursor ke titik untuk melihat nama provinsi)
 
 Papua Pegunungan memiliki harga beras premium tertinggi (~Rp27.820/kg), tetapi inflasinya tidak tertinggi.
 Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.

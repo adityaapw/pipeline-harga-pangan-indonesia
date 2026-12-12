@@ -1,6 +1,7 @@
 import os
 import pandas as pd
 import matplotlib.pyplot as plt
+import plotly.express as px
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from dotenv import load_dotenv
@@ -72,3 +73,19 @@ os.makedirs("docs", exist_ok=True)
 plt.tight_layout()
 plt.savefig("docs/hasil_beras_vs_inflasi.png", facecolor="white")
 print("Grafik tersimpan di docs/hasil_beras_vs_inflasi.png")
+
+fig2 = px.scatter(
+    df, x="harga", y="inflasi",
+    hover_name="nama_provinsi",
+    hover_data={"harga": ":,.0f", "inflasi": ":.2f"},
+    labels={"harga": "Harga beras premium (Rp/kg)", "inflasi": "Inflasi tahunan (%)"},
+    title="Harga beras tinggi tidak selalu berarti inflasi tinggi<br>"
+          "<sup>Rata-rata 2025 per provinsi (38 provinsi) · Sumber: Bapanas & BPS · "
+          "Arahkan kursor ke titik untuk melihat nama provinsi</sup>",
+)
+fig2.update_traces(marker=dict(size=11, color="#257de0",
+                               line=dict(width=1.5, color="white")))
+fig2.update_layout(template="plotly_white", font=dict(color="#191919"),
+                   separators=",.")
+fig2.write_html("docs/index.html", include_plotlyjs="cdn")
+print("Grafik interaktif tersimpan di docs/index.html")
