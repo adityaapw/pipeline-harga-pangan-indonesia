@@ -1,8 +1,8 @@
 # Pipeline Harga Pangan Indonesia
 
-Pipeline data yang mengintegrasikan data publik dari **BPS** (inflasi) dan **Badan Pangan Nasional** (harga pangan) ke dalam satu database PostgreSQL, sehingga harga pangan dan inflasi di 38 provinsi bisa dianalisis bersama.
+Pipeline data yang mengintegrasikan data publik dari **BPS** (inflasi) dan **Badan Pangan Nasional** (harga pangan) ke dalam satu database PostgreSQL, sehingga harga pangan dan inflasi di 38 provinsi bisa dianalisis bersama. Pipeline berjalan otomatis setiap bulan menggunakan **Apache Airflow**.
 
-**Tech stack:** Python · PostgreSQL · Docker · SQL · Git
+**Tech stack:** Python · PostgreSQL · Docker · Apache Airflow · SQL · Git
 **Data:** 36.000+ baris harga pangan (27 komoditas, 2021–2026) dan 1.300+ baris inflasi bulanan
 
 ## Masalah yang diselesaikan
@@ -12,10 +12,17 @@ Project ini mengotomatiskan pengambilan, pembersihan, dan penyatuan data tersebu
 ## Arsitektur
 ```mermaid
 flowchart LR
-    A[BPS WebAPI] -->|Python + retry| C[Data mentah CSV/JSON]
-    B[Bapanas - data.go.id] -->|CSV| C
-    C -->|Transform: pembersihan| D[(PostgreSQL di Docker)]
-    D -->|SQL| E[Analisis]
+    A[BPS WebAPI] --> T1[Task: inflasi_bps]
+    B[Bapanas - data.go.id] --> T2[Task: harga_bapanas]
+    T1 --> D[(PostgreSQL)]
+    T2 --> D
+    D --> T3[Task: perbarui_grafik]
+    T3 --> E[Grafik & GitHub Pages]
+    subgraph Airflow - terjadwal tiap tanggal 5
+        T1
+        T2
+        T3
+    end
 ```
 
 ## Yang dikerjakan
@@ -23,14 +30,22 @@ flowchart LR
 - **Transform:** membersihkan format harga ("Rp12,072" → 12072), nilai kosong, spasi berlebih, dan 77 variasi nama provinsi menjadi 38
 - **Integrasi:** menyatukan dua sumber lewat kode provinsi (kode Bapanas × 100 = kode BPS)
 - **Load:** menyimpan ke PostgreSQL yang berjalan di Docker
+- **Data quality check:** pipeline berhenti dengan pesan jelas jika ditemukan duplikat atau format bulan yang tidak dikenali
+
+## Orkestrasi
+Pipeline dijadwalkan dengan Apache Airflow (setiap tanggal 5 pukul 06:00 WIB).
+Data inflasi dan harga pangan dimuat secara paralel, lalu grafik diperbarui setelah keduanya selesai.
+
+![DAG Airflow](docs/airflow_dag.png)
 
 ## Contoh hasil
-Query [`sql/beras_vs_inflasi.sql`](sql/beras_vs_inflasi.sql) menggabungkan harga beras premium (Bapanas) dan inflasi (BPS) per provinsi tahun 2025. Grafik di bawah dibuat dengan [`buat_grafik.py`](buat_grafik.py) langsung dari database.
+Query [`sql/beras_vs_inflasi.sql`](sql/beras_vs_inflasi.sql) menggabungkan harga beras premium (Bapanas) dan inflasi (BPS) per provinsi tahun 2025. Grafik di bawah dibuat otomatis dengan [`buat_grafik.py`](buat_grafik.py) langsung dari database.
 
 ![Harga beras vs inflasi per provinsi](docs/hasil_beras_vs_inflasi.png)
+
 👉 [Lihat grafik interaktif](https://adityaapw.github.io/pipeline-harga-pangan-indonesia/) (arahkan kursor ke titik untuk melihat nama provinsi)
 
-Papua Pegunungan memiliki harga beras premium tertinggi (~Rp27.820/kg), tetapi inflasinya tidak tertinggi.
+Titik-titik tidak membentuk pola naik: Aceh mencatat inflasi tertinggi (~3,1%) dengan harga beras yang relatif murah, sementara Papua Pegunungan memiliki harga tertinggi (~Rp27.800/kg) dengan inflasi menengah.
 Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.
 
 ## Catatan kualitas data
@@ -43,12 +58,13 @@ Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.
 - [x] Ingest data inflasi per provinsi (BPS WebAPI)
 - [x] Ingest harga pangan per provinsi (Bapanas)
 - [x] Simpan dan integrasikan di PostgreSQL (Docker)
-- [ ] Orkestrasi otomatis dengan Airflow
+- [x] Orkestrasi otomatis dengan Airflow
+- [ ] Data modeling & data testing dengan dbt
 - [ ] Data cuaca (BMKG)
-- [ ] Data modeling dengan dbt
 
 ## Struktur folder
 ```
+├── dags/             # DAG Airflow
 ├── src/              # kode pipeline (extract, transform, load)
 │   ├── config.py     # koneksi database & pengaturan
 │   ├── bps_inflasi.py
@@ -56,7 +72,8 @@ Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.
 ├── scripts/          # script eksplorasi data
 ├── sql/              # query analisis
 ├── docs/             # grafik & halaman interaktif
-├── run_pipeline.py   # menjalankan seluruh pipeline
+├── buat_grafik.py    # membuat grafik dari database
+├── run_pipeline.py   # menjalankan seluruh pipeline tanpa Airflow
 └── docker-compose.yml
 ```
 
@@ -73,14 +90,25 @@ Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.
    POSTGRES_USER=de_user
    POSTGRES_PASSWORD=password_kamu
    POSTGRES_DB=pangan
+   POSTGRES_HOST=localhost
+   POSTGRES_PORT=5433
    ```
    API key BPS bisa didapat di webapi.bps.go.id/developer.
 3. Unduh dataset "Rata-rata Harga Pangan Bulanan Tingkat Konsumen Provinsi" dari data.go.id, lalu simpan sebagai `data/raw/bapanas/harga_konsumen_provinsi_2021_2026.csv`.
-4. Jalankan database: `docker compose up -d`
-5. Jalankan pipeline:
+4. Jalankan PostgreSQL dan Airflow:
+   ```
+   docker compose up -d
+   docker exec pangan_postgres psql -U de_user -d pangan -c "CREATE DATABASE airflow;"
+   ```
+   Perintah kedua hanya perlu dijalankan sekali.
+5. Buka Airflow di http://localhost:8080, aktifkan DAG `pipeline_pangan`, lalu klik Trigger.
+
+   Atau, tanpa Airflow:
    ```
    python run_pipeline.py
    ```
 
 ## Catatan teknis
 - PostgreSQL berjalan di Docker pada port 5433, karena port 5432 sudah dipakai PostgreSQL lokal di Windows.
+- Airflow berjalan dalam mode standalone dengan LocalExecutor agar ringan (laptop 12 GB RAM). Metadata Airflow disimpan di database `airflow` pada PostgreSQL yang sama.
+- Data BPS diambil otomatis lewat API. Data Bapanas masih perlu diunduh manual dari data.go.id karena belum tersedia API publik; Airflow memuat ulang file CSV terbaru di `data/raw/bapanas/`.

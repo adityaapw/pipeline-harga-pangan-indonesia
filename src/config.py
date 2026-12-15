@@ -17,7 +17,7 @@ BULAN = {
 def get_engine():
     """Koneksi ke PostgreSQL, semua pengaturan dibaca dari .env."""
     url = URL.create(
-        "postgresql+psycopg",
+        os.getenv("POSTGRES_DRIVER", "postgresql+psycopg"),
         username=os.getenv("POSTGRES_USER"),
         password=os.getenv("POSTGRES_PASSWORD"),
         host=os.getenv("POSTGRES_HOST", "localhost"),
