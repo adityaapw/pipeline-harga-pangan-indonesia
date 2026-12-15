@@ -47,6 +47,19 @@ Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.
 - [ ] Data cuaca (BMKG)
 - [ ] Data modeling dengan dbt
 
+## Struktur folder
+```
+├── src/              # kode pipeline (extract, transform, load)
+│   ├── config.py     # koneksi database & pengaturan
+│   ├── bps_inflasi.py
+│   └── bapanas.py
+├── scripts/          # script eksplorasi data
+├── sql/              # query analisis
+├── docs/             # grafik & halaman interaktif
+├── run_pipeline.py   # menjalankan seluruh pipeline
+└── docker-compose.yml
+```
+
 ## Cara menjalankan
 1. Buat virtual environment dan install dependencies:
    ```
@@ -66,9 +79,7 @@ Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.
 4. Jalankan database: `docker compose up -d`
 5. Jalankan pipeline:
    ```
-   python ambil_inflasi.py
-   python load_inflasi.py
-   python load_bapanas.py
+   python run_pipeline.py
    ```
 
 ## Catatan teknis
