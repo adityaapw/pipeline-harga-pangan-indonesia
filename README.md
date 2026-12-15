@@ -60,7 +60,7 @@ Harga mencerminkan tingkat harga, sedangkan inflasi mencerminkan laju kenaikan.
 - [x] Simpan dan integrasikan di PostgreSQL (Docker)
 - [x] Orkestrasi otomatis dengan Airflow
 - [ ] Data modeling & data testing dengan dbt
-- [ ] Data cuaca (BMKG)
+- [ ] Otomatisasi pengambilan data Bapanas (tanpa unduh manual)
 
 ## Struktur folder
 ```
