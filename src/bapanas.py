@@ -1,6 +1,6 @@
 import pandas as pd
 from sqlalchemy import text
-from src.config import BULAN, get_engine
+from src.config import BULAN, get_engine, replace_table
 
 FILE_BAPANAS = "data/raw/bapanas/harga_konsumen_provinsi_2021_2026.csv"
 
@@ -44,10 +44,7 @@ def transform(df):
 
 
 def load(df, engine=None):
-    engine = engine or get_engine()
-    with engine.begin() as conn:
-        conn.execute(text("CREATE SCHEMA IF NOT EXISTS raw"))
-    df.to_sql("harga_pangan_provinsi", engine, schema="raw", if_exists="replace", index=False)
+    replace_table(df, "harga_pangan_provinsi", engine=engine)
     print(f"[load] bapanas: {len(df)} baris tersimpan")
 
 

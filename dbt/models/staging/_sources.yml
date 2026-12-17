@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: inflasi_yoy_provinsi
+        description: Inflasi YoY per provinsi dari BPS WebAPI
+      - name: harga_pangan_provinsi
+        description: Harga pangan bulanan per provinsi dari Bapanas

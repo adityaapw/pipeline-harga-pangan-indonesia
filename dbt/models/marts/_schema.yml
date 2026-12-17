@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: dim_provinsi
+    description: Daftar 38 provinsi dengan kode BPS
+    columns:
+      - name: kode_bps
+        data_tests: [unique, not_null]
+      - name: nama_provinsi
+        data_tests: [unique, not_null]
+
+  - name: dim_komoditas
+    description: Daftar komoditas pangan
+    columns:
+      - name: komoditas_id
+        data_tests: [unique, not_null]
+      - name: komoditas
+        data_tests: [unique, not_null]
+
+  - name: fct_harga_bulanan
+    description: Harga pangan per provinsi, komoditas, dan bulan
+    columns:
+      - name: kode_bps
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_provinsi')
+                field: kode_bps
+      - name: komoditas_id
+        data_tests: [not_null]
+      - name: tanggal
+        data_tests: [not_null]
+
+  - name: fct_inflasi_bulanan
+    description: Inflasi YoY per provinsi dan bulan
+    columns:
+      - name: kode_bps
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_provinsi')
+                field: kode_bps

@@ -3,7 +3,7 @@ import time
 import requests
 import pandas as pd
 from sqlalchemy import text
-from src.config import BPS_API_KEY, BULAN, get_engine
+from src.config import BPS_API_KEY, BULAN, get_engine, replace_table
 
 BASE = "https://webapi.bps.go.id/v1/api/list/model"
 VAR_INFLASI_YOY = 2263  # Inflasi Y-on-Y 38 Provinsi (2022=100)
@@ -68,10 +68,7 @@ def transform(df):
 
 def load(df, engine=None):
     """Simpan ke tabel raw.inflasi_yoy_provinsi."""
-    engine = engine or get_engine()
-    with engine.begin() as conn:
-        conn.execute(text("CREATE SCHEMA IF NOT EXISTS raw"))
-    df.to_sql("inflasi_yoy_provinsi", engine, schema="raw", if_exists="replace", index=False)
+    replace_table(df, "inflasi_yoy_provinsi", engine=engine)
     print(f"[load] inflasi: {len(df)} baris tersimpan")
 
 

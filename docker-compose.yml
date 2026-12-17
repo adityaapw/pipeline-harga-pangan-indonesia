@@ -26,7 +26,7 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Jakarta
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
-      _PIP_ADDITIONAL_REQUIREMENTS: "pandas matplotlib plotly python-dotenv"
+      _PIP_ADDITIONAL_REQUIREMENTS: "pandas matplotlib plotly python-dotenv dbt-core dbt-postgres"
       PYTHONPATH: /opt/airflow
       # Pengaturan pipeline kita
       API_KEY: ${API_KEY}
@@ -42,6 +42,7 @@ services:
       - ./data:/opt/airflow/data
       - ./docs:/opt/airflow/docs
       - ./buat_grafik.py:/opt/airflow/buat_grafik.py
+      - ./dbt:/opt/airflow/dbt
 
 volumes:
   pgdata:

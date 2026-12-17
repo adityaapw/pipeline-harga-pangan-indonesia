@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
+from sqlalchemy import inspect, text
 
 load_dotenv()
 
@@ -25,3 +26,14 @@ def get_engine():
         database=os.getenv("POSTGRES_DB"),
     )
     return create_engine(url)
+
+def replace_table(df, table, schema="raw", engine=None):
+    """Ganti isi tabel tanpa menghapus tabelnya (aman untuk view dbt)."""
+    engine = engine or get_engine()
+    with engine.begin() as conn:  # satu transaksi: gagal = batal semua
+        conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema}"))
+        if inspect(conn).has_table(table, schema=schema):
+            conn.execute(text(f"TRUNCATE TABLE {schema}.{table}"))
+            df.to_sql(table, conn, schema=schema, if_exists="append", index=False)
+        else:
+            df.to_sql(table, conn, schema=schema, if_exists="fail", index=False)

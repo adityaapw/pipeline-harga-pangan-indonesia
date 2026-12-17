@@ -3,3 +3,6 @@ venv/
 data/
 *.session.sql
 __pycache__/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
