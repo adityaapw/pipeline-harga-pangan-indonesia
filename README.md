@@ -39,7 +39,7 @@ flowchart LR
 Pipeline dijadwalkan dengan Apache Airflow setiap tanggal 5 pukul 06:00 WIB.
 Data inflasi dan harga pangan dimuat secara paralel, lalu dbt membangun model dan menjalankan test. Grafik hanya diperbarui jika semua test lulus.
 
-![DAG Airflow](docs/airflow_dag.png)
+![DAG Airflow](docs/airflow_dag_v2.png)
 
 ## Data modeling (dbt)
 Data mentah di schema `raw` dimodelkan dengan dbt menjadi star schema:
